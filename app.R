@@ -6,7 +6,6 @@
 library(shiny)
 library(shinydashboard)
 library(dplyr)
-library(tidyr)
 library(ggplot2)
 library(plotly)
 library(DT)

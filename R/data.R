@@ -15,9 +15,11 @@ parse_num <- function(x) {
   suppressWarnings(as.numeric(gsub(",", ".", x, fixed = TRUE)))
 }
 
-# Localise le fichier de données dans le projet.
+# Localise le fichier de données dans le projet (cache RDS prioritaire s'il
+# existe, sinon le CSV source).
 find_data_file <- function(app_dir = ".") {
   candidates <- file.path(app_dir, c(
+    "data/covid_clean.rds", "covid_clean.rds",
     "data/Covid_data.csv", "data/covid_data.csv",
     "Covid_data.csv", "covid_data.csv"
   ))
@@ -31,7 +33,12 @@ find_data_file <- function(app_dir = ".") {
 # Lit le CSV, ne garde que les colonnes utiles, convertit les types et
 # supprime les lignes incomplètes (même logique que la V1 : 95 304 lignes,
 # 122 pays). Renvoie un data.frame trié par pays puis par date.
+# Si le chemin pointe vers un fichier .rds, le lit directement.
 load_covid_data <- function(path = find_data_file()) {
+  if (grepl("\\.rds$", path, ignore.case = TRUE)) {
+    return(readRDS(path))
+  }
+
   header <- strsplit(readLines(path, n = 1, warn = FALSE), ";", fixed = TRUE)[[1]]
   col_classes <- ifelse(header %in% required_cols, "character", "NULL")
 
@@ -56,6 +63,15 @@ load_covid_data <- function(path = find_data_file()) {
   d <- d[order(d$location, d$date), , drop = FALSE]
   rownames(d) <- NULL
   d
+}
+
+# Génère le cache RDS à partir du CSV (à relancer si le CSV change) :
+#   Rscript -e "source('R/data.R'); build_rds_cache()"
+build_rds_cache <- function(csv_path = "data/Covid_data.csv",
+                            rds_path = "data/covid_clean.rds") {
+  d <- load_covid_data(csv_path)
+  saveRDS(d, rds_path, compress = "xz")
+  invisible(d)
 }
 
 # Taux pour 100 000 habitants

@@ -27,12 +27,17 @@ Covid_dashboard/
 ├── R/
 │   └── data.R                # Chargement, nettoyage et agrégation des données
 ├── data/
-│   └── Covid_data.csv        # Jeu de données (séparateur « ; », 25 colonnes)
+│   ├── Covid_data.csv        # Jeu de données source (séparateur « ; », 25 colonnes)
+│   └── covid_clean.rds       # Cache nettoyé (0,4 Mo, chargé en ~0,4 s)
 ├── docs/
 │   └── Creation_app_avec_shiny.docx   # Rapport de projet d'origine
+├── deploy_shinyapps.R        # Script de déploiement shinyapps.io
 ├── README.md
 └── .gitignore
 ```
+
+> L'application charge en priorité `data/covid_clean.rds` (rapide, utilisé aussi en ligne). Si le CSV est modifié, régénérer le cache :
+> `Rscript -e "source('R/data.R'); build_rds_cache()"`
 
 ## Prérequis
 
@@ -40,7 +45,7 @@ Covid_dashboard/
 - Packages R :
 
 ```r
-install.packages(c("shiny", "shinydashboard", "dplyr", "tidyr", "ggplot2", "plotly", "DT"))
+install.packages(c("shiny", "shinydashboard", "dplyr", "ggplot2", "plotly", "DT", "rsconnect"))
 ```
 
 ## Lancement
@@ -57,7 +62,23 @@ Ou en ligne de commande :
 Rscript -e "shiny::runApp('.')"
 ```
 
-Le chemin du CSV est résolu automatiquement par rapport au dossier de l'application : aucune installation ni `setwd()` n'est nécessaire.
+Le chemin des données est résolu automatiquement par rapport au dossier de l'application : aucune installation ni `setwd()` n'est nécessaire.
+
+## Déploiement en ligne (shinyapps.io — gratuit)
+
+1. Créer un compte gratuit sur <https://www.shinyapps.io>.
+2. Copier le jeton d'API depuis <https://www.shinyapps.io/admin/#/tokens> (bouton « Show secret »).
+3. Définir les variables d'environnement puis lancer le script :
+
+```powershell
+$env:SHINYAPPS_ACCOUNT="nom-du-compte"
+$env:SHINYAPPS_TOKEN="..."
+$env:SHINYAPPS_SECRET="..."
+Rscript deploy_shinyapps.R
+```
+
+L'application sera disponible à l'adresse `https://<nom-du-compte>.shinyapps.io/covid-dashboard/`.
+L'offre gratuite shinyapps.io inclut 25 heures d'activité par mois ; l'application se met en veille automatiquement quand elle n'est pas utilisée (le premier chargement peut prendre quelques secondes).
 
 ## Données
 
