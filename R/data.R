@@ -20,8 +20,7 @@ parse_num <- function(x) {
 find_data_file <- function(app_dir = ".") {
   candidates <- file.path(app_dir, c(
     "data/covid_clean.rds", "covid_clean.rds",
-    "data/Covid_data.csv", "data/covid_data.csv",
-    "Covid_data.csv", "covid_data.csv"
+    "data/Covid_data.csv", "Covid_data.csv"
   ))
   found <- candidates[file.exists(candidates)]
   if (length(found) == 0) {
