@@ -1,0 +1,19 @@
+# Fichiers générés par R / RStudio
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# Shiny / rsconnect
+rsconnect/
+.quarto/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Dossiers temporaires
+tmp/
+*.log
